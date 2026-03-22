@@ -4,1305 +4,711 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ETF Signal Board</title>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root {
-  --bg: #f7f8fa;
-  --sidebar: #ffffff;
-  --surface: #ffffff;
-  --border: #e8eaed;
-  --border2: #f0f2f5;
-  --text: #0f1117;
-  --muted: #6b7280;
-  --muted2: #9ca3af;
-  --accent: #2352f5;
-  --accent-light: #eef1fe;
-  --buy: #059669;
-  --buy-bg: #ecfdf5;
-  --buy-text: #065f46;
-  --sell: #dc2626;
-  --sell-bg: #fef2f2;
-  --sell-text: #991b1b;
-  --hold: #d97706;
-  --hold-bg: #fffbeb;
-  --hold-text: #92400e;
-  --sidebar-w: 220px;
-}
-
-* { margin: 0; padding: 0; box-sizing: border-box; }
-
-body {
-  background: var(--bg);
-  color: var(--text);
-  font-family: 'Geist', sans-serif;
-  min-height: 100vh;
-  display: flex;
-}
-
-/* ── Sidebar ── */
-.sidebar {
-  width: var(--sidebar-w);
-  background: var(--sidebar);
-  border-right: 1px solid var(--border);
-  display: flex;
-  flex-direction: column;
-  padding: 0;
-  position: fixed;
-  top: 0; left: 0; bottom: 0;
-  z-index: 10;
-}
-
-.sidebar-brand {
-  padding: 24px 20px 20px;
-  border-bottom: 1px solid var(--border2);
-}
-
-.brand-name {
-  font-size: 16px;
-  font-weight: 700;
-  letter-spacing: -0.3px;
-  color: var(--text);
-}
-
-.brand-sub {
-  font-size: 10px;
-  color: var(--muted2);
-  letter-spacing: 1.5px;
-  text-transform: uppercase;
-  margin-top: 2px;
-}
-
-.sidebar-nav {
-  padding: 16px 12px;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.nav-item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 9px 12px;
-  border-radius: 8px;
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--muted);
-  cursor: pointer;
-  transition: all 0.12s;
-  text-decoration: none;
-}
-
-.nav-item:hover { background: var(--bg); color: var(--text); }
-
-.nav-item.active {
-  background: var(--accent-light);
-  color: var(--accent);
-}
-
-.nav-icon {
-  width: 18px;
-  height: 18px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.sidebar-bottom {
-  padding: 16px 12px;
-  border-top: 1px solid var(--border2);
-}
-
-.upgrade-btn {
-  display: block;
-  width: 100%;
-  background: var(--accent);
-  color: #fff;
-  border: none;
-  padding: 10px 16px;
-  border-radius: 8px;
-  font-family: 'Geist', sans-serif;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  text-align: center;
-  transition: background 0.12s;
-}
-.upgrade-btn:hover { background: #1a3fd4; }
-
-/* ── Main ── */
-.main {
-  margin-left: var(--sidebar-w);
-  flex: 1;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-}
-
-/* Top bar */
-.topbar {
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
-  padding: 0 32px;
-  height: 56px;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  position: sticky;
-  top: 0;
-  z-index: 9;
-}
-
-.search-box {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 7px 14px;
-  width: 220px;
-  transition: border-color 0.12s;
-}
-
-.search-box:focus-within { border-color: var(--accent); }
-
-.search-box input {
-  border: none;
-  background: transparent;
-  font-family: 'Geist', sans-serif;
-  font-size: 13px;
-  color: var(--text);
-  outline: none;
-  width: 100%;
-}
-
-.search-box input::placeholder { color: var(--muted2); }
-
-.topbar-tabs {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  margin-left: 8px;
-}
-
-.tab {
-  padding: 6px 14px;
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--muted);
-  border-radius: 6px;
-  cursor: pointer;
-  transition: all 0.12s;
-  border-bottom: 2px solid transparent;
-}
-
-.tab:hover { color: var(--text); }
-.tab.active { color: var(--accent); border-bottom-color: var(--accent); }
-
-.topbar-actions {
-  margin-left: auto;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.filter-btn {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  background: transparent;
-  border: 1px solid var(--border);
-  padding: 7px 14px;
-  border-radius: 8px;
-  font-family: 'Geist', sans-serif;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--muted);
-  cursor: pointer;
-  transition: all 0.12s;
-}
-.filter-btn:hover { border-color: var(--accent); color: var(--accent); }
-
-.add-btn {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  background: var(--accent);
-  border: none;
-  padding: 8px 16px;
-  border-radius: 8px;
-  font-family: 'Geist', sans-serif;
-  font-size: 13px;
-  font-weight: 600;
-  color: #fff;
-  cursor: pointer;
-  transition: background 0.12s;
-}
-.add-btn:hover { background: #1a3fd4; }
-.add-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-
-/* ── Content ── */
-.content {
-  padding: 32px;
-  flex: 1;
-}
-
-/* Page header */
-.page-header {
-  margin-bottom: 28px;
-}
-
-.page-eyebrow {
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 1.5px;
-  text-transform: uppercase;
-  color: var(--accent);
-  margin-bottom: 6px;
-}
-
-.page-title {
-  font-size: 30px;
-  font-weight: 300;
-  letter-spacing: -0.8px;
-  line-height: 1.1;
-  color: var(--text);
-}
-
-.page-title strong { font-weight: 700; }
-
-.page-desc {
-  font-size: 14px;
-  color: var(--muted);
-  margin-top: 6px;
-  max-width: 480px;
-  line-height: 1.5;
-  border-left: 2px solid var(--border);
-  padding-left: 12px;
-}
-
-/* API key bar */
-.api-bar {
-  background: var(--accent-light);
-  border: 1px solid #c7d2fb;
-  border-radius: 10px;
-  padding: 14px 20px;
-  margin-bottom: 24px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.api-bar.connected {
-  background: var(--buy-bg);
-  border-color: #a7f3d0;
-}
-
-.api-bar label {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--accent);
-  white-space: nowrap;
-}
-
-.api-bar.connected label { color: var(--buy); }
-
-.api-bar input {
-  flex: 1;
-  min-width: 200px;
-  background: #fff;
-  border: 1px solid #c7d2fb;
-  border-radius: 6px;
-  padding: 7px 12px;
-  font-family: 'Geist', sans-serif;
-  font-size: 13px;
-  color: var(--text);
-  outline: none;
-}
-
-.api-bar input:focus { border-color: var(--accent); }
-
-.connect-btn {
-  background: var(--accent);
-  color: #fff;
-  border: none;
-  padding: 8px 18px;
-  border-radius: 6px;
-  font-family: 'Geist', sans-serif;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: background 0.12s;
-}
-.connect-btn:hover { background: #1a3fd4; }
-
-.demo-link {
-  font-size: 13px;
-  color: var(--accent);
-  cursor: pointer;
-  text-decoration: underline;
-  white-space: nowrap;
-}
-
-.connected-status {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--buy);
-}
-
-.live-dot {
-  width: 8px; height: 8px;
-  background: var(--buy);
-  border-radius: 50%;
-  animation: blink 2s ease-in-out infinite;
-}
-
-@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
-
-/* Metrics row */
-.metrics-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr 1.4fr;
-  gap: 16px;
-  margin-bottom: 24px;
-}
-
-.metric-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 20px 24px;
-}
-
-.metric-label {
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  color: var(--muted2);
-  margin-bottom: 10px;
-}
-
-.metric-value {
-  font-size: 36px;
-  font-weight: 700;
-  letter-spacing: -1.5px;
-  line-height: 1;
-  color: var(--text);
-}
-
-.metric-value sup {
-  font-size: 18px;
-  font-weight: 400;
-  color: var(--muted);
-  letter-spacing: 0;
-}
-
-.metric-sub {
-  font-size: 13px;
-  margin-top: 6px;
-}
-
-.metric-bar {
-  height: 4px;
-  background: var(--border2);
-  border-radius: 2px;
-  margin-top: 12px;
-  overflow: hidden;
-}
-
-.metric-bar-fill {
-  height: 100%;
-  background: var(--accent);
-  border-radius: 2px;
-  transition: width 1s ease;
-}
-
-.alerts-count {
-  font-size: 42px;
-  font-weight: 700;
-  letter-spacing: -2px;
-  color: var(--text);
-  line-height: 1;
-}
-
-.alerts-sub {
-  font-size: 13px;
-  color: var(--muted);
-  margin-top: 4px;
-}
-
-.alert-dot {
-  display: inline-block;
-  width: 7px; height: 7px;
-  background: var(--sell);
-  border-radius: 50%;
-  margin-right: 5px;
-}
-
-.pro-card {
-  background: var(--accent);
-  color: #fff;
-  border-radius: 12px;
-  padding: 20px 24px;
-  position: relative;
-  overflow: hidden;
-}
-
-.pro-card::after {
-  content: '';
-  position: absolute;
-  right: -20px; top: -20px;
-  width: 100px; height: 100px;
-  background: rgba(255,255,255,0.06);
-  border-radius: 50%;
-}
-
-.pro-eyebrow {
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 1.5px;
-  text-transform: uppercase;
-  opacity: 0.7;
-  margin-bottom: 8px;
-}
-
-.pro-title {
-  font-size: 18px;
-  font-weight: 700;
-  line-height: 1.3;
-  margin-bottom: 12px;
-}
-
-.pro-link {
-  font-size: 13px;
-  font-weight: 600;
-  color: #fff;
-  text-decoration: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  opacity: 0.9;
-  cursor: pointer;
-}
-
-/* Table */
-.table-section {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  overflow: hidden;
-  margin-bottom: 24px;
-}
-
-.table-header {
-  display: grid;
-  grid-template-columns: 2.5fr 1fr 1fr 1.8fr 1.5fr;
-  padding: 12px 24px;
-  border-bottom: 1px solid var(--border2);
-  background: var(--bg);
-}
-
-.th {
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.8px;
-  text-transform: uppercase;
-  color: var(--muted2);
-}
-
-.th:not(:first-child) { text-align: right; }
-.th:last-child { text-align: center; }
-
-.etf-row {
-  display: grid;
-  grid-template-columns: 2.5fr 1fr 1fr 1.8fr 1.5fr;
-  padding: 16px 24px;
-  border-bottom: 1px solid var(--border2);
-  align-items: center;
-  transition: background 0.1s;
-  animation: rowIn 0.25s ease forwards;
-  opacity: 0;
-}
-
-@keyframes rowIn {
-  from { opacity: 0; transform: translateY(4px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-.etf-row:last-child { border-bottom: none; }
-.etf-row:hover { background: #fafbfc; }
-
-/* ETF name cell */
-.etf-name-cell {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.ticker-badge {
-  width: 42px; height: 42px;
-  background: var(--accent-light);
-  border-radius: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 10px;
-  font-weight: 700;
-  color: var(--accent);
-  letter-spacing: 0.5px;
-  flex-shrink: 0;
-}
-
-.etf-full-name {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--text);
-  line-height: 1.2;
-}
-
-.etf-issuer {
-  font-size: 12px;
-  color: var(--muted2);
-  margin-top: 1px;
-}
-
-/* Price cell */
-.price-cell { text-align: right; }
-.price-val {
-  font-size: 14px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-
-/* Change cell */
-.change-cell { text-align: right; }
-.change-val {
-  font-size: 13px;
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-}
-.pos { color: var(--buy); }
-.neg { color: var(--sell); }
-
-/* RSI cell */
-.rsi-cell { text-align: right; }
-.rsi-inner {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  justify-content: flex-end;
-}
-
-.rsi-number {
-  font-size: 16px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  width: 32px;
-  text-align: right;
-}
-
-.rsi-bar-track {
-  width: 80px;
-  height: 5px;
-  background: var(--border2);
-  border-radius: 3px;
-  overflow: visible;
-  position: relative;
-}
-
-.rsi-bar-fill {
-  height: 100%;
-  border-radius: 3px;
-  transition: width 0.8s cubic-bezier(0.4,0,0.2,1);
-}
-
-.fill-buy { background: var(--buy); }
-.fill-sell { background: var(--sell); }
-.fill-hold { background: var(--hold); }
-
-.signal-pill {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.5px;
-  padding: 2px 8px;
-  border-radius: 4px;
-  margin-left: 6px;
-}
-
-.pill-buy { background: var(--buy-bg); color: var(--buy); }
-.pill-sell { background: var(--sell-bg); color: var(--sell); }
-.pill-hold { background: var(--hold-bg); color: var(--hold); }
-
-/* Alert cell */
-.alert-cell { text-align: center; }
-.alert-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 5px 10px;
-  border-radius: 6px;
-  border: 1px solid var(--border);
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--muted);
-  background: var(--bg);
-  cursor: pointer;
-  transition: all 0.12s;
-  white-space: nowrap;
-}
-
-.alert-chip.triggered {
-  border-color: #fca5a5;
-  background: var(--sell-bg);
-  color: var(--sell);
-}
-
-.alert-chip.buy-alert {
-  border-color: #6ee7b7;
-  background: var(--buy-bg);
-  color: var(--buy);
-}
-
-/* Table footer */
-.table-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 14px 24px;
-  border-top: 1px solid var(--border2);
-  background: var(--bg);
-}
-
-.table-count {
-  font-size: 12px;
-  color: var(--muted2);
-  font-weight: 500;
-}
-
-.refresh-btn {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  background: transparent;
-  border: 1px solid var(--border);
-  padding: 6px 14px;
-  border-radius: 6px;
-  font-family: 'Geist', sans-serif;
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--muted);
-  cursor: pointer;
-  transition: all 0.12s;
-}
-
-.refresh-btn:hover { border-color: var(--accent); color: var(--accent); }
-.refresh-btn:disabled { opacity: 0.4; cursor: not-allowed; }
-.spin { animation: spin 1s linear infinite; }
-@keyframes spin { to { transform: rotate(360deg); } }
-
-/* Bottom row */
-.bottom-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-}
-
-.bottom-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 24px;
-}
-
-.bottom-card-title {
-  font-size: 16px;
-  font-weight: 700;
-  margin-bottom: 20px;
-}
-
-/* Mini bar chart */
-.bar-chart {
-  display: flex;
-  align-items: flex-end;
-  gap: 6px;
-  height: 80px;
-}
-
-.bar-col {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 4px;
-}
-
-.bar {
-  width: 100%;
-  border-radius: 4px 4px 0 0;
-  transition: height 0.8s cubic-bezier(0.4,0,0.2,1);
-  min-height: 4px;
-}
-
-.bar-label {
-  font-size: 10px;
-  color: var(--muted2);
-  font-weight: 500;
-}
-
-.chart-sub {
-  font-size: 11px;
-  color: var(--muted2);
-  text-transform: uppercase;
-  letter-spacing: 0.8px;
-  margin-bottom: 6px;
-}
-
-.chart-total {
-  font-size: 24px;
-  font-weight: 700;
-  letter-spacing: -1px;
-  margin-bottom: 16px;
-}
-
-/* Alert history */
-.alert-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-}
-
-.alert-item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 0;
-  border-bottom: 1px solid var(--border2);
-}
-
-.alert-item:last-child { border-bottom: none; }
-
-.alert-icon {
-  width: 32px; height: 32px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 14px;
-  flex-shrink: 0;
-}
-
-.icon-sell { background: var(--sell-bg); }
-.icon-buy { background: var(--buy-bg); }
-.icon-info { background: var(--accent-light); }
-
-.alert-text {
-  flex: 1;
-}
-
-.alert-title {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--text);
-}
-
-.alert-title .highlight-sell { color: var(--sell); font-weight: 700; }
-.alert-title .highlight-buy { color: var(--buy); font-weight: 700; }
-
-.alert-time {
-  font-size: 12px;
-  color: var(--muted2);
-  margin-top: 1px;
-}
-
-.alert-action {
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--accent);
-  cursor: pointer;
-  letter-spacing: 0.3px;
-}
-
-/* Disclaimer */
-.disclaimer {
-  margin-top: 20px;
-  padding: 12px 16px;
-  background: var(--hold-bg);
-  border: 1px solid #fde68a;
-  border-radius: 8px;
-  font-size: 12px;
-  color: var(--hold-text);
-  line-height: 1.5;
-}
-
-/* Skeleton */
-.skel {
-  background: linear-gradient(90deg, #f0f0f0 25%, #f8f8f8 50%, #f0f0f0 75%);
-  background-size: 200% 100%;
-  animation: shimmer 1.5s ease-in-out infinite;
-  border-radius: 4px;
-}
-@keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
-
-@media (max-width: 900px) {
-  .sidebar { display: none; }
-  .main { margin-left: 0; }
-  .metrics-row { grid-template-columns: 1fr 1fr; }
-  .pro-card { display: none; }
-  .bottom-row { grid-template-columns: 1fr; }
-  .table-header, .etf-row { grid-template-columns: 2fr 1fr 1fr 1fr; }
-  .alert-cell { display: none; }
-  .th:last-child { display: none; }
+  --bg:#f7f8fa;--sidebar:#ffffff;--surface:#ffffff;--border:#e8eaed;--border2:#f0f2f5;
+  --text:#0f1117;--muted:#6b7280;--muted2:#9ca3af;--accent:#2352f5;--accent-light:#eef1fe;
+  --buy:#059669;--buy-bg:#ecfdf5;--sell:#dc2626;--sell-bg:#fef2f2;--hold:#d97706;--hold-bg:#fffbeb;
+  --sidebar-w:220px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'Geist',sans-serif;min-height:100vh;display:flex;}
+.sidebar{width:var(--sidebar-w);background:var(--sidebar);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:10;}
+.sidebar-brand{padding:24px 20px 20px;border-bottom:1px solid var(--border2);}
+.brand-name{font-size:16px;font-weight:700;letter-spacing:-0.3px;}
+.brand-sub{font-size:10px;color:var(--muted2);letter-spacing:1.5px;text-transform:uppercase;margin-top:2px;}
+.sidebar-nav{padding:16px 12px;flex:1;display:flex;flex-direction:column;gap:2px;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;font-size:14px;font-weight:500;color:var(--muted);cursor:pointer;transition:all 0.12s;text-decoration:none;border:none;background:transparent;width:100%;}
+.nav-item:hover{background:var(--bg);color:var(--text);}
+.nav-item.active{background:var(--accent-light);color:var(--accent);}
+.sidebar-bottom{padding:16px 12px;border-top:1px solid var(--border2);}
+.upgrade-btn{display:block;width:100%;background:var(--accent);color:#fff;border:none;padding:10px 16px;border-radius:8px;font-family:'Geist',sans-serif;font-size:13px;font-weight:600;cursor:pointer;text-align:center;}
+.main{margin-left:var(--sidebar-w);flex:1;min-height:100vh;display:flex;flex-direction:column;}
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:0 32px;height:56px;display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:9;}
+.search-box{display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:7px 14px;width:220px;}
+.search-box input{border:none;background:transparent;font-family:'Geist',sans-serif;font-size:13px;color:var(--text);outline:none;width:100%;}
+.search-box input::placeholder{color:var(--muted2);}
+.topbar-tabs{display:flex;align-items:center;gap:4px;margin-left:8px;}
+.tab{padding:6px 14px;font-size:14px;font-weight:500;color:var(--muted);cursor:pointer;transition:all 0.12s;border-bottom:2px solid transparent;}
+.tab:hover{color:var(--text);}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent);}
+.topbar-actions{margin-left:auto;display:flex;align-items:center;gap:10px;}
+.filter-btn{display:flex;align-items:center;gap:6px;background:transparent;border:1px solid var(--border);padding:7px 14px;border-radius:8px;font-family:'Geist',sans-serif;font-size:13px;font-weight:500;color:var(--muted);cursor:pointer;}
+.add-btn{display:flex;align-items:center;gap:6px;background:var(--accent);border:none;padding:8px 16px;border-radius:8px;font-family:'Geist',sans-serif;font-size:13px;font-weight:600;color:#fff;cursor:pointer;}
+.add-btn:hover{background:#1a3fd4;}
+.content{padding:32px;flex:1;}
+.tab-panel{display:none;}
+.tab-panel.active{display:block;}
+.page-eyebrow{font-size:11px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent);margin-bottom:6px;}
+.page-title{font-size:30px;font-weight:300;letter-spacing:-0.8px;line-height:1.1;}
+.page-title strong{font-weight:700;}
+.page-desc{font-size:14px;color:var(--muted);margin-top:6px;max-width:480px;line-height:1.5;border-left:2px solid var(--border);padding-left:12px;}
+.page-header{margin-bottom:28px;}
+.api-bar{background:var(--accent-light);border:1px solid #c7d2fb;border-radius:10px;padding:14px 20px;margin-bottom:24px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+.api-bar.connected{background:var(--buy-bg);border-color:#a7f3d0;}
+.api-bar label{font-size:12px;font-weight:600;color:var(--accent);white-space:nowrap;}
+.api-bar input{flex:1;min-width:200px;background:#fff;border:1px solid #c7d2fb;border-radius:6px;padding:7px 12px;font-family:'Geist',sans-serif;font-size:13px;color:var(--text);outline:none;}
+.connect-btn{background:var(--accent);color:#fff;border:none;padding:8px 18px;border-radius:6px;font-family:'Geist',sans-serif;font-size:13px;font-weight:600;cursor:pointer;}
+.demo-link{font-size:13px;color:var(--accent);cursor:pointer;text-decoration:underline;white-space:nowrap;}
+.connected-status{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--buy);}
+.live-dot{width:8px;height:8px;background:var(--buy);border-radius:50%;animation:blink 2s ease-in-out infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
+.metrics-row{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:16px;margin-bottom:24px;}
+.metric-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px 24px;}
+.metric-label{font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--muted2);margin-bottom:10px;}
+.metric-value{font-size:36px;font-weight:700;letter-spacing:-1.5px;line-height:1;}
+.metric-value sup{font-size:18px;font-weight:400;color:var(--muted);}
+.metric-bar{height:4px;background:var(--border2);border-radius:2px;margin-top:12px;overflow:hidden;}
+.metric-bar-fill{height:100%;background:var(--accent);border-radius:2px;transition:width 1s ease;}
+.alerts-count{font-size:42px;font-weight:700;letter-spacing:-2px;line-height:1;}
+.alerts-sub{font-size:13px;color:var(--muted);margin-top:4px;}
+.alert-dot{display:inline-block;width:7px;height:7px;background:var(--sell);border-radius:50%;margin-right:5px;}
+.pro-card{background:var(--accent);color:#fff;border-radius:12px;padding:20px 24px;position:relative;overflow:hidden;}
+.pro-card::after{content:'';position:absolute;right:-20px;top:-20px;width:100px;height:100px;background:rgba(255,255,255,0.06);border-radius:50%;}
+.pro-eyebrow{font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;opacity:0.7;margin-bottom:8px;}
+.pro-title{font-size:18px;font-weight:700;line-height:1.3;margin-bottom:12px;}
+.pro-link{font-size:13px;font-weight:600;color:#fff;opacity:0.9;cursor:pointer;}
+.table-section{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:24px;}
+.table-header{display:grid;grid-template-columns:2.5fr 1fr 1fr 1.8fr 1.5fr;padding:12px 24px;border-bottom:1px solid var(--border2);background:var(--bg);}
+.th{font-size:11px;font-weight:600;letter-spacing:0.8px;text-transform:uppercase;color:var(--muted2);}
+.th:not(:first-child){text-align:right;}
+.th:last-child{text-align:center;}
+.etf-row{display:grid;grid-template-columns:2.5fr 1fr 1fr 1.8fr 1.5fr;padding:16px 24px;border-bottom:1px solid var(--border2);align-items:center;transition:background 0.1s;animation:rowIn 0.25s ease forwards;opacity:0;}
+@keyframes rowIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.etf-row:last-child{border-bottom:none;}
+.etf-row:hover{background:#fafbfc;}
+.etf-name-cell{display:flex;align-items:center;gap:12px;}
+.ticker-badge{width:42px;height:42px;background:var(--accent-light);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:var(--accent);flex-shrink:0;}
+.etf-full-name{font-size:14px;font-weight:600;line-height:1.2;}
+.etf-issuer{font-size:12px;color:var(--muted2);margin-top:1px;}
+.price-cell{text-align:right;}
+.price-val{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;}
+.change-cell{text-align:right;}
+.change-val{font-size:13px;font-weight:500;font-variant-numeric:tabular-nums;}
+.pos{color:var(--buy);}
+.neg{color:var(--sell);}
+.rsi-cell{text-align:right;}
+.rsi-inner{display:flex;align-items:center;gap:10px;justify-content:flex-end;}
+.rsi-number{font-size:16px;font-weight:700;font-variant-numeric:tabular-nums;width:32px;text-align:right;}
+.rsi-bar-track{width:80px;height:5px;background:var(--border2);border-radius:3px;}
+.rsi-bar-fill{height:100%;border-radius:3px;transition:width 0.8s cubic-bezier(0.4,0,0.2,1);}
+.fill-buy{background:var(--buy);}
+.fill-sell{background:var(--sell);}
+.fill-hold{background:var(--hold);}
+.signal-pill{font-size:11px;font-weight:700;padding:2px 8px;border-radius:4px;margin-left:6px;}
+.pill-buy{background:var(--buy-bg);color:var(--buy);}
+.pill-sell{background:var(--sell-bg);color:var(--sell);}
+.pill-hold{background:var(--hold-bg);color:var(--hold);}
+.alert-cell{text-align:center;}
+.alert-chip{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:6px;border:1px solid var(--border);font-size:11px;font-weight:600;color:var(--muted);background:var(--bg);cursor:pointer;white-space:nowrap;}
+.alert-chip.triggered{border-color:#fca5a5;background:var(--sell-bg);color:var(--sell);}
+.alert-chip.buy-alert{border-color:#6ee7b7;background:var(--buy-bg);color:var(--buy);}
+.table-footer{display:flex;align-items:center;justify-content:space-between;padding:14px 24px;border-top:1px solid var(--border2);background:var(--bg);}
+.table-count{font-size:12px;color:var(--muted2);font-weight:500;}
+.refresh-btn{display:flex;align-items:center;gap:6px;background:transparent;border:1px solid var(--border);padding:6px 14px;border-radius:6px;font-family:'Geist',sans-serif;font-size:12px;font-weight:500;color:var(--muted);cursor:pointer;}
+.refresh-btn:hover{border-color:var(--accent);color:var(--accent);}
+.refresh-btn:disabled{opacity:0.4;cursor:not-allowed;}
+.spin{animation:spin 1s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg)}}
+.bottom-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px;}
+.bottom-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;}
+.bottom-card-title{font-size:16px;font-weight:700;margin-bottom:20px;}
+.bar-chart{display:flex;align-items:flex-end;gap:6px;height:80px;}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;}
+.bar{width:100%;border-radius:4px 4px 0 0;transition:height 0.8s cubic-bezier(0.4,0,0.2,1);min-height:4px;}
+.bar-label{font-size:10px;color:var(--muted2);font-weight:500;}
+.chart-sub{font-size:11px;color:var(--muted2);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:6px;}
+.chart-total{font-size:24px;font-weight:700;letter-spacing:-1px;margin-bottom:16px;}
+.alert-list{display:flex;flex-direction:column;}
+.alert-item{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border2);}
+.alert-item:last-child{border-bottom:none;}
+.alert-icon{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;}
+.icon-sell{background:var(--sell-bg);}
+.icon-buy{background:var(--buy-bg);}
+.alert-text{flex:1;}
+.alert-title{font-size:13px;font-weight:600;}
+.highlight-sell{color:var(--sell);font-weight:700;}
+.highlight-buy{color:var(--buy);font-weight:700;}
+.alert-time{font-size:12px;color:var(--muted2);margin-top:1px;}
+.alert-action{font-size:12px;font-weight:700;color:var(--accent);cursor:pointer;}
+.news-section{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:24px;}
+.news-header{display:flex;align-items:center;justify-content:space-between;padding:20px 24px 16px;border-bottom:1px solid var(--border2);flex-wrap:wrap;gap:12px;}
+.news-eyebrow{font-size:11px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent);margin-bottom:4px;}
+.news-title{font-size:18px;font-weight:400;letter-spacing:-0.3px;}
+.news-title strong{font-weight:700;}
+.news-filters{display:flex;gap:6px;flex-wrap:wrap;}
+.news-filter-btn{background:transparent;border:1px solid var(--border);padding:6px 12px;border-radius:20px;font-family:'Geist',sans-serif;font-size:12px;font-weight:500;color:var(--muted);cursor:pointer;transition:all 0.12s;}
+.news-filter-btn.active{background:var(--accent);border-color:var(--accent);color:#fff;}
+.news-feed{display:flex;flex-direction:column;}
+.news-item{display:flex;align-items:flex-start;gap:16px;padding:16px 24px;border-bottom:1px solid var(--border2);transition:background 0.1s;text-decoration:none;color:inherit;animation:rowIn 0.25s ease forwards;opacity:0;}
+.news-item:last-child{border-bottom:none;}
+.news-item:hover{background:#fafbfc;}
+.news-sentiment{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;margin-top:2px;}
+.sentiment-bullish{background:var(--buy-bg);}
+.sentiment-bearish{background:var(--sell-bg);}
+.sentiment-neutral{background:var(--hold-bg);}
+.news-body{flex:1;min-width:0;}
+.news-headline{font-size:14px;font-weight:600;line-height:1.4;margin-bottom:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.news-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.news-source{font-size:12px;font-weight:600;color:var(--accent);}
+.news-time{font-size:12px;color:var(--muted2);}
+.news-tickers{display:flex;gap:4px;flex-wrap:wrap;}
+.news-ticker-tag{font-size:10px;font-weight:700;padding:2px 6px;border-radius:4px;background:var(--accent-light);color:var(--accent);}
+.sentiment-pill{font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;margin-left:auto;flex-shrink:0;align-self:flex-start;margin-top:2px;}
+.pill-bullish{background:var(--buy-bg);color:var(--buy);}
+.pill-bearish{background:var(--sell-bg);color:var(--sell);}
+.pill-neutral{background:var(--hold-bg);color:var(--hold);}
+.news-placeholder{padding:48px 24px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;}
+.news-placeholder-icon{font-size:32px;}
+.news-placeholder-text{font-size:13px;color:var(--muted);max-width:320px;line-height:1.5;}
+.news-connect-btn{background:var(--accent);color:#fff;border:none;padding:8px 20px;border-radius:8px;font-family:'Geist',sans-serif;font-size:13px;font-weight:600;cursor:pointer;margin-top:4px;}
+.cards-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:24px;}
+.index-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;transition:box-shadow 0.15s;}
+.index-card:hover{box-shadow:0 4px 16px rgba(0,0,0,0.06);}
+.index-card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.index-flag{font-size:20px;}
+.index-change-pill{font-size:12px;font-weight:700;padding:3px 10px;border-radius:20px;}
+.index-name{font-size:13px;color:var(--muted);margin-bottom:4px;}
+.index-value{font-size:24px;font-weight:700;letter-spacing:-0.8px;line-height:1;margin-bottom:4px;}
+.index-change-row{font-size:13px;font-weight:500;}
+.section-label{font-size:11px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted2);margin-bottom:12px;margin-top:4px;}
+.settings-section{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:28px;margin-bottom:20px;}
+.settings-title{font-size:17px;font-weight:700;margin-bottom:6px;}
+.settings-desc{font-size:13px;color:var(--muted);margin-bottom:20px;line-height:1.5;}
+.settings-row{display:flex;align-items:center;gap:16px;margin-bottom:16px;flex-wrap:wrap;}
+.settings-label{font-size:13px;font-weight:600;width:160px;flex-shrink:0;}
+.settings-input{flex:1;min-width:200px;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:9px 14px;font-family:'Geist',sans-serif;font-size:13px;color:var(--text);outline:none;}
+.settings-input:focus{border-color:var(--accent);}
+.settings-btn{background:var(--accent);color:#fff;border:none;padding:9px 20px;border-radius:8px;font-family:'Geist',sans-serif;font-size:13px;font-weight:600;cursor:pointer;}
+.settings-btn:hover{background:#1a3fd4;}
+.settings-btn.danger{background:var(--sell);}
+.settings-saved{display:none;font-size:12px;color:var(--buy);font-weight:600;margin-left:8px;}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border2);}
+.toggle-row:last-child{border-bottom:none;}
+.toggle-info{flex:1;}
+.toggle-name{font-size:14px;font-weight:600;}
+.toggle-desc{font-size:12px;color:var(--muted);margin-top:2px;}
+.toggle{position:relative;width:44px;height:24px;flex-shrink:0;}
+.toggle input{opacity:0;width:0;height:0;}
+.toggle-slider{position:absolute;cursor:pointer;inset:0;background:var(--border);border-radius:24px;transition:0.2s;}
+.toggle-slider:before{content:"";position:absolute;width:18px;height:18px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:0.2s;}
+.toggle input:checked+.toggle-slider{background:var(--accent);}
+.toggle input:checked+.toggle-slider:before{transform:translateX(20px);}
+.skel{background:linear-gradient(90deg,#f0f0f0 25%,#f8f8f8 50%,#f0f0f0 75%);background-size:200% 100%;animation:shimmer 1.5s ease-in-out infinite;border-radius:4px;}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.disclaimer{padding:12px 16px;background:var(--hold-bg);border:1px solid #fde68a;border-radius:8px;font-size:12px;color:#92400e;line-height:1.5;margin-bottom:8px;}
+@media(max-width:900px){
+  .sidebar{display:none;}.main{margin-left:0;}
+  .metrics-row{grid-template-columns:1fr 1fr;}.pro-card{display:none;}
+  .bottom-row{grid-template-columns:1fr;}
+  .table-header,.etf-row{grid-template-columns:2fr 1fr 1fr 1fr;}
+  .alert-cell,.th:last-child{display:none;}
+  .cards-grid{grid-template-columns:1fr 1fr;}
 }
 </style>
 </head>
 <body>
 
-<!-- Sidebar -->
 <aside class="sidebar">
-  <div class="sidebar-brand">
-    <div class="brand-name">ETF Signal</div>
-    <div class="brand-sub">RSI Analytics</div>
-  </div>
+  <div class="sidebar-brand"><div class="brand-name">ETF Signal</div><div class="brand-sub">RSI Analytics</div></div>
   <nav class="sidebar-nav">
-    <a class="nav-item" href="#">
-      <span class="nav-icon">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
-      </span>
-      Dashboard
-    </a>
-    <a class="nav-item active" href="#">
-      <span class="nav-icon">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-      </span>
-      Watchlist
-    </a>
-    <a class="nav-item" href="#">
-      <span class="nav-icon">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
-      </span>
-      Sectors
-    </a>
-    <a class="nav-item" href="#">
-      <span class="nav-icon">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-      </span>
-      Analysis
-    </a>
-    <a class="nav-item" href="#">
-      <span class="nav-icon">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>
-      </span>
-      Settings
-    </a>
+    <button class="nav-item active" onclick="switchTab('etfs')" id="nav-etfs">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>ETFs
+    </button>
+    <button class="nav-item" onclick="switchTab('indices')" id="nav-indices">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Indices
+    </button>
+    <button class="nav-item" onclick="switchTab('markets')" id="nav-markets">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>Markets
+    </button>
+    <button class="nav-item" onclick="switchTab('settings')" id="nav-settings">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>Settings
+    </button>
   </nav>
-  <div class="sidebar-bottom">
-    <button class="upgrade-btn">Upgrade Pro</button>
-  </div>
+  <div class="sidebar-bottom"><button class="upgrade-btn">Upgrade Pro</button></div>
 </aside>
 
-<!-- Main -->
 <div class="main">
-
-  <!-- Topbar -->
   <div class="topbar">
     <div class="search-box">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-      <input type="text" placeholder="Search markets..." />
+      <input type="text" placeholder="Search markets..."/>
     </div>
     <div class="topbar-tabs">
-      <span class="tab">Markets</span>
-      <span class="tab active">ETFs</span>
-      <span class="tab">Indices</span>
+      <span class="tab active" id="tab-etfs" onclick="switchTab('etfs')">ETFs</span>
+      <span class="tab" id="tab-indices" onclick="switchTab('indices')">Indices</span>
+      <span class="tab" id="tab-markets" onclick="switchTab('markets')">Markets</span>
     </div>
     <div class="topbar-actions">
-      <button class="filter-btn">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="6" x2="20" y2="6"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="11" y1="18" x2="13" y2="18"/></svg>
-        Filter
-      </button>
+      <button class="filter-btn"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="6" x2="20" y2="6"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="11" y1="18" x2="13" y2="18"/></svg>Filter</button>
       <button class="add-btn" id="connectTrigger" onclick="toggleApiBar()">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-        Connect API
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Connect API
       </button>
     </div>
   </div>
 
-  <!-- Content -->
   <div class="content">
 
-    <!-- Page header -->
-    <div class="page-header">
-      <div class="page-eyebrow">RSI Signal Board</div>
-      <h1 class="page-title">Your Portfolio <strong>Watchlist</strong></h1>
-      <p class="page-desc">Real-time RSI indicators across 8 major ETFs. Buy when oversold, sell when overbought.</p>
-    </div>
-
-    <!-- API Bar -->
-    <div class="api-bar" id="apiBar" style="display:none">
-      <label>ALPHA VANTAGE KEY</label>
-      <input type="text" id="apiKeyInput" placeholder="Paste your free API key — alphavantage.co" />
-      <button class="connect-btn" onclick="connect()">Connect →</button>
-      <span class="demo-link" onclick="loadDemo()">or load demo</span>
-    </div>
-
-    <!-- Metrics -->
-    <div class="metrics-row">
-      <div class="metric-card">
-        <div class="metric-label">Watchlist Heat</div>
-        <div style="display:flex;align-items:baseline;gap:8px">
-          <div class="metric-value" id="heatVal">—<sup>%</sup></div>
-          <div id="heatLabel" style="font-size:13px;color:var(--muted)"></div>
+    <!-- ETFs -->
+    <div class="tab-panel active" id="panel-etfs">
+      <div class="page-header">
+        <div class="page-eyebrow">RSI Signal Board</div>
+        <h1 class="page-title">Your Portfolio <strong>Watchlist</strong></h1>
+        <p class="page-desc">Real-time RSI indicators across 8 major ETFs.</p>
+      </div>
+      <div class="api-bar" id="apiBar">
+        <label>ALPHA VANTAGE KEY</label>
+        <input type="text" id="apiKeyInput" placeholder="Paste your free API key — alphavantage.co"/>
+        <button class="connect-btn" onclick="connect()">Connect →</button>
+        <span class="demo-link" onclick="loadDemo()">or load demo</span>
+      </div>
+      <div class="metrics-row">
+        <div class="metric-card">
+          <div class="metric-label">Watchlist Heat</div>
+          <div style="display:flex;align-items:baseline;gap:8px">
+            <div class="metric-value" id="heatVal">—<sup>%</sup></div>
+            <div id="heatLabel" style="font-size:13px;color:var(--muted)"></div>
+          </div>
+          <div class="metric-bar"><div class="metric-bar-fill" id="heatBar" style="width:0%"></div></div>
         </div>
-        <div class="metric-bar"><div class="metric-bar-fill" id="heatBar" style="width:0%"></div></div>
-      </div>
-      <div class="metric-card">
-        <div class="metric-label">Active Signals</div>
-        <div class="alerts-count" id="signalCount">—</div>
-        <div class="alerts-sub" id="signalSub"><span class="alert-dot"></span>Loading...</div>
-      </div>
-      <div class="pro-card">
-        <div class="pro-eyebrow">Pro Insight</div>
-        <div class="pro-title" id="proInsight">Connect your API key to see live RSI signals</div>
-        <span class="pro-link" onclick="toggleApiBar()">Connect API →</span>
-      </div>
-    </div>
-
-    <!-- Table -->
-    <div class="table-section">
-      <div class="table-header">
-        <div class="th">Asset Name</div>
-        <div class="th" style="text-align:right">Price (USD)</div>
-        <div class="th" style="text-align:right">24H Change</div>
-        <div class="th" style="text-align:right">RSI Indicator</div>
-        <div class="th" style="text-align:center">Signal</div>
-      </div>
-      <div id="etfTable">
-        <!-- Skeleton rows -->
-        <div class="etf-row" style="opacity:1;animation:none"><div class="etf-name-cell"><div class="skel" style="width:42px;height:42px;border-radius:8px"></div><div><div class="skel" style="width:140px;height:14px;margin-bottom:5px"></div><div class="skel" style="width:100px;height:12px"></div></div></div><div style="text-align:right"><div class="skel" style="width:60px;height:14px;margin-left:auto"></div></div><div style="text-align:right"><div class="skel" style="width:50px;height:14px;margin-left:auto"></div></div><div><div class="skel" style="width:120px;height:14px;margin-left:auto"></div></div><div style="text-align:center"><div class="skel" style="width:80px;height:26px;border-radius:6px;margin:0 auto"></div></div></div>
-        <div class="etf-row" style="opacity:1;animation:none"><div class="etf-name-cell"><div class="skel" style="width:42px;height:42px;border-radius:8px"></div><div><div class="skel" style="width:140px;height:14px;margin-bottom:5px"></div><div class="skel" style="width:100px;height:12px"></div></div></div><div style="text-align:right"><div class="skel" style="width:60px;height:14px;margin-left:auto"></div></div><div style="text-align:right"><div class="skel" style="width:50px;height:14px;margin-left:auto"></div></div><div><div class="skel" style="width:120px;height:14px;margin-left:auto"></div></div><div style="text-align:center"><div class="skel" style="width:80px;height:26px;border-radius:6px;margin:0 auto"></div></div></div>
-        <div class="etf-row" style="opacity:1;animation:none"><div class="etf-name-cell"><div class="skel" style="width:42px;height:42px;border-radius:8px"></div><div><div class="skel" style="width:140px;height:14px;margin-bottom:5px"></div><div class="skel" style="width:100px;height:12px"></div></div></div><div style="text-align:right"><div class="skel" style="width:60px;height:14px;margin-left:auto"></div></div><div style="text-align:right"><div class="skel" style="width:50px;height:14px;margin-left:auto"></div></div><div><div class="skel" style="width:120px;height:14px;margin-left:auto"></div></div><div style="text-align:center"><div class="skel" style="width:80px;height:26px;border-radius:6px;margin:0 auto"></div></div></div>
-        <div class="etf-row" style="opacity:1;animation:none"><div class="etf-name-cell"><div class="skel" style="width:42px;height:42px;border-radius:8px"></div><div><div class="skel" style="width:140px;height:14px;margin-bottom:5px"></div><div class="skel" style="width:100px;height:12px"></div></div></div><div style="text-align:right"><div class="skel" style="width:60px;height:14px;margin-left:auto"></div></div><div style="text-align:right"><div class="skel" style="width:50px;height:14px;margin-left:auto"></div></div><div><div class="skel" style="width:120px;height:14px;margin-left:auto"></div></div><div style="text-align:center"><div class="skel" style="width:80px;height:26px;border-radius:6px;margin:0 auto"></div></div></div>
-        <div class="etf-row" style="opacity:1;animation:none"><div class="etf-name-cell"><div class="skel" style="width:42px;height:42px;border-radius:8px"></div><div><div class="skel" style="width:140px;height:14px;margin-bottom:5px"></div><div class="skel" style="width:100px;height:12px"></div></div></div><div style="text-align:right"><div class="skel" style="width:60px;height:14px;margin-left:auto"></div></div><div style="text-align:right"><div class="skel" style="width:50px;height:14px;margin-left:auto"></div></div><div><div class="skel" style="width:120px;height:14px;margin-left:auto"></div></div><div style="text-align:center"><div class="skel" style="width:80px;height:26px;border-radius:6px;margin:0 auto"></div></div></div>
-        <div class="etf-row" style="opacity:1;animation:none"><div class="etf-name-cell"><div class="skel" style="width:42px;height:42px;border-radius:8px"></div><div><div class="skel" style="width:140px;height:14px;margin-bottom:5px"></div><div class="skel" style="width:100px;height:12px"></div></div></div><div style="text-align:right"><div class="skel" style="width:60px;height:14px;margin-left:auto"></div></div><div style="text-align:right"><div class="skel" style="width:50px;height:14px;margin-left:auto"></div></div><div><div class="skel" style="width:120px;height:14px;margin-left:auto"></div></div><div style="text-align:center"><div class="skel" style="width:80px;height:26px;border-radius:6px;margin:0 auto"></div></div></div>
-        <div class="etf-row" style="opacity:1;animation:none"><div class="etf-name-cell"><div class="skel" style="width:42px;height:42px;border-radius:8px"></div><div><div class="skel" style="width:140px;height:14px;margin-bottom:5px"></div><div class="skel" style="width:100px;height:12px"></div></div></div><div style="text-align:right"><div class="skel" style="width:60px;height:14px;margin-left:auto"></div></div><div style="text-align:right"><div class="skel" style="width:50px;height:14px;margin-left:auto"></div></div><div><div class="skel" style="width:120px;height:14px;margin-left:auto"></div></div><div style="text-align:center"><div class="skel" style="width:80px;height:26px;border-radius:6px;margin:0 auto"></div></div></div>
-        <div class="etf-row" style="opacity:1;animation:none"><div class="etf-name-cell"><div class="skel" style="width:42px;height:42px;border-radius:8px"></div><div><div class="skel" style="width:140px;height:14px;margin-bottom:5px"></div><div class="skel" style="width:100px;height:12px"></div></div></div><div style="text-align:right"><div class="skel" style="width:60px;height:14px;margin-left:auto"></div></div><div style="text-align:right"><div class="skel" style="width:50px;height:14px;margin-left:auto"></div></div><div><div class="skel" style="width:120px;height:14px;margin-left:auto"></div></div><div style="text-align:center"><div class="skel" style="width:80px;height:26px;border-radius:6px;margin:0 auto"></div></div></div>
-      </div>
-      <div class="table-footer">
-        <span class="table-count" id="tableCount">Showing 8 ETFs tracked</span>
-        <button class="refresh-btn" id="refreshBtn" onclick="fetchAll()" disabled>
-          <svg id="refreshIcon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
-          Refresh
-        </button>
-      </div>
-    </div>
-
-    <!-- Bottom row -->
-    <div class="bottom-row">
-      <div class="bottom-card">
-        <div class="chart-sub">Aggregated Daily Flow</div>
-        <div class="chart-total" id="chartTotal">$—</div>
-        <div class="bar-chart" id="barChart">
-          <div class="bar-col"><div class="bar" id="bar-SPY" style="height:20px;background:var(--border)"></div><div class="bar-label">SPY</div></div>
-          <div class="bar-col"><div class="bar" id="bar-QQQ" style="height:20px;background:var(--border)"></div><div class="bar-label">QQQ</div></div>
-          <div class="bar-col"><div class="bar" id="bar-GLD" style="height:20px;background:var(--border)"></div><div class="bar-label">GLD</div></div>
-          <div class="bar-col"><div class="bar" id="bar-SLV" style="height:20px;background:var(--border)"></div><div class="bar-label">SLV</div></div>
-          <div class="bar-col"><div class="bar" id="bar-TLT" style="height:20px;background:var(--border)"></div><div class="bar-label">TLT</div></div>
-          <div class="bar-col"><div class="bar" id="bar-XLE" style="height:20px;background:var(--border)"></div><div class="bar-label">XLE</div></div>
-          <div class="bar-col"><div class="bar" id="bar-XLF" style="height:20px;background:var(--border)"></div><div class="bar-label">XLF</div></div>
-          <div class="bar-col"><div class="bar" id="bar-VWO" style="height:20px;background:var(--border)"></div><div class="bar-label">VWO</div></div>
+        <div class="metric-card">
+          <div class="metric-label">Active Signals</div>
+          <div class="alerts-count" id="signalCount">—</div>
+          <div class="alerts-sub" id="signalSub"><span class="alert-dot"></span>Loading...</div>
+        </div>
+        <div class="pro-card">
+          <div class="pro-eyebrow">Pro Insight</div>
+          <div class="pro-title" id="proInsight">Connect your API key to see live RSI signals</div>
+          <span class="pro-link" onclick="toggleApiBar()">Connect API →</span>
         </div>
       </div>
-
-      <div class="bottom-card">
-        <div class="bottom-card-title">Recent Signal History</div>
-        <div class="alert-list" id="alertList">
-          <div style="font-size:13px;color:var(--muted2);padding:12px 0">Load data to see signal history</div>
+      <div class="table-section">
+        <div class="table-header">
+          <div class="th">Asset Name</div>
+          <div class="th" style="text-align:right">Price (USD)</div>
+          <div class="th" style="text-align:right">24H Change</div>
+          <div class="th" style="text-align:right">RSI Indicator</div>
+          <div class="th" style="text-align:center">Signal</div>
+        </div>
+        <div id="etfTable">
+          <div class="etf-row" style="opacity:1;animation:none"><div class="etf-name-cell"><div class="skel" style="width:42px;height:42px;border-radius:8px"></div><div><div class="skel" style="width:140px;height:14px;margin-bottom:5px"></div><div class="skel" style="width:100px;height:12px"></div></div></div><div style="text-align:right"><div class="skel" style="width:60px;height:14px;margin-left:auto"></div></div><div style="text-align:right"><div class="skel" style="width:50px;height:14px;margin-left:auto"></div></div><div><div class="skel" style="width:120px;height:14px;margin-left:auto"></div></div><div style="text-align:center"><div class="skel" style="width:80px;height:26px;border-radius:6px;margin:0 auto"></div></div></div>
+          <div class="etf-row" style="opacity:1;animation:none"><div class="etf-name-cell"><div class="skel" style="width:42px;height:42px;border-radius:8px"></div><div><div class="skel" style="width:140px;height:14px;margin-bottom:5px"></div><div class="skel" style="width:100px;height:12px"></div></div></div><div style="text-align:right"><div class="skel" style="width:60px;height:14px;margin-left:auto"></div></div><div style="text-align:right"><div class="skel" style="width:50px;height:14px;margin-left:auto"></div></div><div><div class="skel" style="width:120px;height:14px;margin-left:auto"></div></div><div style="text-align:center"><div class="skel" style="width:80px;height:26px;border-radius:6px;margin:0 auto"></div></div></div>
+          <div class="etf-row" style="opacity:1;animation:none"><div class="etf-name-cell"><div class="skel" style="width:42px;height:42px;border-radius:8px"></div><div><div class="skel" style="width:140px;height:14px;margin-bottom:5px"></div><div class="skel" style="width:100px;height:12px"></div></div></div><div style="text-align:right"><div class="skel" style="width:60px;height:14px;margin-left:auto"></div></div><div style="text-align:right"><div class="skel" style="width:50px;height:14px;margin-left:auto"></div></div><div><div class="skel" style="width:120px;height:14px;margin-left:auto"></div></div><div style="text-align:center"><div class="skel" style="width:80px;height:26px;border-radius:6px;margin:0 auto"></div></div></div>
+          <div class="etf-row" style="opacity:1;animation:none"><div class="etf-name-cell"><div class="skel" style="width:42px;height:42px;border-radius:8px"></div><div><div class="skel" style="width:140px;height:14px;margin-bottom:5px"></div><div class="skel" style="width:100px;height:12px"></div></div></div><div style="text-align:right"><div class="skel" style="width:60px;height:14px;margin-left:auto"></div></div><div style="text-align:right"><div class="skel" style="width:50px;height:14px;margin-left:auto"></div></div><div><div class="skel" style="width:120px;height:14px;margin-left:auto"></div></div><div style="text-align:center"><div class="skel" style="width:80px;height:26px;border-radius:6px;margin:0 auto"></div></div></div>
+          <div class="etf-row" style="opacity:1;animation:none"><div class="etf-name-cell"><div class="skel" style="width:42px;height:42px;border-radius:8px"></div><div><div class="skel" style="width:140px;height:14px;margin-bottom:5px"></div><div class="skel" style="width:100px;height:12px"></div></div></div><div style="text-align:right"><div class="skel" style="width:60px;height:14px;margin-left:auto"></div></div><div style="text-align:right"><div class="skel" style="width:50px;height:14px;margin-left:auto"></div></div><div><div class="skel" style="width:120px;height:14px;margin-left:auto"></div></div><div style="text-align:center"><div class="skel" style="width:80px;height:26px;border-radius:6px;margin:0 auto"></div></div></div>
+          <div class="etf-row" style="opacity:1;animation:none"><div class="etf-name-cell"><div class="skel" style="width:42px;height:42px;border-radius:8px"></div><div><div class="skel" style="width:140px;height:14px;margin-bottom:5px"></div><div class="skel" style="width:100px;height:12px"></div></div></div><div style="text-align:right"><div class="skel" style="width:60px;height:14px;margin-left:auto"></div></div><div style="text-align:right"><div class="skel" style="width:50px;height:14px;margin-left:auto"></div></div><div><div class="skel" style="width:120px;height:14px;margin-left:auto"></div></div><div style="text-align:center"><div class="skel" style="width:80px;height:26px;border-radius:6px;margin:0 auto"></div></div></div>
+          <div class="etf-row" style="opacity:1;animation:none"><div class="etf-name-cell"><div class="skel" style="width:42px;height:42px;border-radius:8px"></div><div><div class="skel" style="width:140px;height:14px;margin-bottom:5px"></div><div class="skel" style="width:100px;height:12px"></div></div></div><div style="text-align:right"><div class="skel" style="width:60px;height:14px;margin-left:auto"></div></div><div style="text-align:right"><div class="skel" style="width:50px;height:14px;margin-left:auto"></div></div><div><div class="skel" style="width:120px;height:14px;margin-left:auto"></div></div><div style="text-align:center"><div class="skel" style="width:80px;height:26px;border-radius:6px;margin:0 auto"></div></div></div>
+          <div class="etf-row" style="opacity:1;animation:none"><div class="etf-name-cell"><div class="skel" style="width:42px;height:42px;border-radius:8px"></div><div><div class="skel" style="width:140px;height:14px;margin-bottom:5px"></div><div class="skel" style="width:100px;height:12px"></div></div></div><div style="text-align:right"><div class="skel" style="width:60px;height:14px;margin-left:auto"></div></div><div style="text-align:right"><div class="skel" style="width:50px;height:14px;margin-left:auto"></div></div><div><div class="skel" style="width:120px;height:14px;margin-left:auto"></div></div><div style="text-align:center"><div class="skel" style="width:80px;height:26px;border-radius:6px;margin:0 auto"></div></div></div>
+        </div>
+        <div class="table-footer">
+          <span class="table-count">Showing 8 ETFs tracked</span>
+          <button class="refresh-btn" id="refreshBtn" onclick="fetchAll()" disabled>
+            <svg id="refreshIcon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>Refresh
+          </button>
         </div>
       </div>
+      <div class="bottom-row">
+        <div class="bottom-card">
+          <div class="chart-sub">Aggregated Daily Volume</div>
+          <div class="chart-total" id="chartTotal">$—</div>
+          <div class="bar-chart">
+            <div class="bar-col"><div class="bar" id="bar-SPY" style="height:20px;background:var(--border)"></div><div class="bar-label">SPY</div></div>
+            <div class="bar-col"><div class="bar" id="bar-QQQ" style="height:20px;background:var(--border)"></div><div class="bar-label">QQQ</div></div>
+            <div class="bar-col"><div class="bar" id="bar-GLD" style="height:20px;background:var(--border)"></div><div class="bar-label">GLD</div></div>
+            <div class="bar-col"><div class="bar" id="bar-SLV" style="height:20px;background:var(--border)"></div><div class="bar-label">SLV</div></div>
+            <div class="bar-col"><div class="bar" id="bar-TLT" style="height:20px;background:var(--border)"></div><div class="bar-label">TLT</div></div>
+            <div class="bar-col"><div class="bar" id="bar-XLE" style="height:20px;background:var(--border)"></div><div class="bar-label">XLE</div></div>
+            <div class="bar-col"><div class="bar" id="bar-XLF" style="height:20px;background:var(--border)"></div><div class="bar-label">XLF</div></div>
+            <div class="bar-col"><div class="bar" id="bar-VWO" style="height:20px;background:var(--border)"></div><div class="bar-label">VWO</div></div>
+          </div>
+        </div>
+        <div class="bottom-card">
+          <div class="bottom-card-title">Recent Signal History</div>
+          <div class="alert-list" id="alertList"><div style="font-size:13px;color:var(--muted2);padding:12px 0">Load data to see signal history</div></div>
+        </div>
+      </div>
+      <div class="news-section">
+        <div class="news-header">
+          <div><div class="news-eyebrow">Market Intelligence</div><div class="news-title">Latest <strong>News &amp; Sentiment</strong></div></div>
+          <div class="news-filters">
+            <button class="news-filter-btn active" onclick="filterNews('all',this)">All</button>
+            <button class="news-filter-btn" onclick="filterNews('bullish',this)">🟢 Bullish</button>
+            <button class="news-filter-btn" onclick="filterNews('bearish',this)">🔴 Bearish</button>
+            <button class="news-filter-btn" onclick="filterNews('neutral',this)">⚪ Neutral</button>
+          </div>
+        </div>
+        <div id="newsFeed" class="news-feed">
+          <div class="news-placeholder"><div class="news-placeholder-icon">📰</div><div class="news-placeholder-text">Connect API key or load demo to see news</div><button class="news-connect-btn" onclick="loadDemo()">Load Demo</button></div>
+        </div>
+      </div>
+      <div class="disclaimer">⚠️ <strong>Not financial advice.</strong> RSI is one indicator among many. Always do your own research.</div>
     </div>
 
-    <div class="disclaimer">
-      ⚠️ <strong>Not financial advice.</strong> RSI is one indicator among many. Always do your own research before investing. Past signals do not guarantee future results.
+    <!-- INDICES -->
+    <div class="tab-panel" id="panel-indices">
+      <div class="page-header">
+        <div class="page-eyebrow">Global Markets</div>
+        <h1 class="page-title">Major <strong>Indices</strong></h1>
+        <p class="page-desc">Live performance of the world's most important stock market indices.</p>
+      </div>
+      <div class="cards-grid">
+        <div class="index-card"><div class="index-card-header"><span class="index-flag">🇺🇸</span><span class="index-change-pill" style="background:var(--buy-bg);color:var(--buy)">+0.42%</span></div><div class="index-name">S&amp;P 500</div><div class="index-value">5,667</div><div class="index-change-row pos">↑ 23.8 pts today</div></div>
+        <div class="index-card"><div class="index-card-header"><span class="index-flag">🇺🇸</span><span class="index-change-pill" style="background:var(--sell-bg);color:var(--sell)">-0.91%</span></div><div class="index-name">Nasdaq 100</div><div class="index-value">19,842</div><div class="index-change-row neg">↓ 182.4 pts today</div></div>
+        <div class="index-card"><div class="index-card-header"><span class="index-flag">🇺🇸</span><span class="index-change-pill" style="background:var(--buy-bg);color:var(--buy)">+0.18%</span></div><div class="index-name">Dow Jones</div><div class="index-value">42,114</div><div class="index-change-row pos">↑ 75.6 pts today</div></div>
+        <div class="index-card"><div class="index-card-header"><span class="index-flag">🇹🇷</span><span class="index-change-pill" style="background:var(--buy-bg);color:var(--buy)">+2.14%</span></div><div class="index-name">BIST 100</div><div class="index-value">9,842</div><div class="index-change-row pos">↑ 206.3 pts today</div></div>
+        <div class="index-card"><div class="index-card-header"><span class="index-flag">🇬🇧</span><span class="index-change-pill" style="background:var(--buy-bg);color:var(--buy)">+0.55%</span></div><div class="index-name">FTSE 100</div><div class="index-value">8,321</div><div class="index-change-row pos">↑ 45.7 pts today</div></div>
+        <div class="index-card"><div class="index-card-header"><span class="index-flag">🇩🇪</span><span class="index-change-pill" style="background:var(--sell-bg);color:var(--sell)">-0.33%</span></div><div class="index-name">DAX</div><div class="index-value">22,456</div><div class="index-change-row neg">↓ 74.1 pts today</div></div>
+        <div class="index-card"><div class="index-card-header"><span class="index-flag">🇯🇵</span><span class="index-change-pill" style="background:var(--buy-bg);color:var(--buy)">+1.12%</span></div><div class="index-name">Nikkei 225</div><div class="index-value">37,890</div><div class="index-change-row pos">↑ 419.8 pts today</div></div>
+        <div class="index-card"><div class="index-card-header"><span class="index-flag">🇫🇷</span><span class="index-change-pill" style="background:var(--hold-bg);color:var(--hold)">+0.04%</span></div><div class="index-name">CAC 40</div><div class="index-value">7,891</div><div class="index-change-row" style="color:var(--hold)">→ Nearly flat</div></div>
+        <div class="index-card"><div class="index-card-header"><span class="index-flag">🇨🇳</span><span class="index-change-pill" style="background:var(--sell-bg);color:var(--sell)">-0.67%</span></div><div class="index-name">Shanghai</div><div class="index-value">3,312</div><div class="index-change-row neg">↓ 22.3 pts today</div></div>
+      </div>
+      <div class="disclaimer">⚠️ Index data is indicative demo data. Connect Alpha Vantage API for live prices.</div>
+    </div>
+
+    <!-- MARKETS -->
+    <div class="tab-panel" id="panel-markets">
+      <div class="page-header">
+        <div class="page-eyebrow">Live Markets</div>
+        <h1 class="page-title">Global <strong>Markets</strong></h1>
+        <p class="page-desc">Crypto, forex, and commodities — all in one place.</p>
+      </div>
+      <div class="section-label">Cryptocurrency</div>
+      <div class="cards-grid">
+        <div class="index-card"><div class="index-card-header"><span style="font-size:20px">₿</span><span class="index-change-pill" style="background:var(--sell-bg);color:var(--sell)">-2.31%</span></div><div class="index-name">Bitcoin</div><div class="index-value">$70,602</div><div class="index-change-row neg">↓ $1,669 today</div></div>
+        <div class="index-card"><div class="index-card-header"><span style="font-size:20px">⟠</span><span class="index-change-pill" style="background:var(--sell-bg);color:var(--sell)">-0.44%</span></div><div class="index-name">Ethereum</div><div class="index-value">$2,153</div><div class="index-change-row neg">↓ $9.5 today</div></div>
+        <div class="index-card"><div class="index-card-header"><span style="font-size:20px">◎</span><span class="index-change-pill" style="background:var(--buy-bg);color:var(--buy)">+1.24%</span></div><div class="index-name">XRP</div><div class="index-value">$1.44</div><div class="index-change-row pos">↑ $0.018 today</div></div>
+        <div class="index-card"><div class="index-card-header"><span style="font-size:20px">◉</span><span class="index-change-pill" style="background:var(--buy-bg);color:var(--buy)">+3.12%</span></div><div class="index-name">Solana</div><div class="index-value">$138.42</div><div class="index-change-row pos">↑ $4.18 today</div></div>
+        <div class="index-card"><div class="index-card-header"><span style="font-size:20px">Ð</span><span class="index-change-pill" style="background:var(--sell-bg);color:var(--sell)">-1.08%</span></div><div class="index-name">Dogecoin</div><div class="index-value">$0.162</div><div class="index-change-row neg">↓ $0.002 today</div></div>
+        <div class="index-card"><div class="index-card-header"><span style="font-size:20px">⬡</span><span class="index-change-pill" style="background:var(--buy-bg);color:var(--buy)">+0.88%</span></div><div class="index-name">BNB</div><div class="index-value">$598.30</div><div class="index-change-row pos">↑ $5.22 today</div></div>
+      </div>
+      <div class="section-label">Forex — USD Based</div>
+      <div class="cards-grid">
+        <div class="index-card"><div class="index-card-header"><span class="index-flag">🇹🇷</span><span class="index-change-pill" style="background:var(--sell-bg);color:var(--sell)">+0.82%</span></div><div class="index-name">USD / TRY</div><div class="index-value">₺36.14</div><div class="index-change-row neg">TL weakening</div></div>
+        <div class="index-card"><div class="index-card-header"><span class="index-flag">🇪🇺</span><span class="index-change-pill" style="background:var(--buy-bg);color:var(--buy)">-0.21%</span></div><div class="index-name">EUR / USD</div><div class="index-value">$1.082</div><div class="index-change-row pos">EUR strengthening</div></div>
+        <div class="index-card"><div class="index-card-header"><span class="index-flag">🇬🇧</span><span class="index-change-pill" style="background:var(--buy-bg);color:var(--buy)">+0.14%</span></div><div class="index-name">GBP / USD</div><div class="index-value">$1.264</div><div class="index-change-row pos">GBP steady</div></div>
+      </div>
+      <div class="section-label">Commodities</div>
+      <div class="cards-grid">
+        <div class="index-card"><div class="index-card-header"><span style="font-size:20px">🥇</span><span class="index-change-pill" style="background:var(--buy-bg);color:var(--buy)">+0.91%</span></div><div class="index-name">Gold (oz)</div><div class="index-value">$3,021</div><div class="index-change-row pos">↑ $27.2 today</div></div>
+        <div class="index-card"><div class="index-card-header"><span style="font-size:20px">🥈</span><span class="index-change-pill" style="background:var(--buy-bg);color:var(--buy)">+0.55%</span></div><div class="index-name">Silver (oz)</div><div class="index-value">$33.84</div><div class="index-change-row pos">↑ $0.18 today</div></div>
+        <div class="index-card"><div class="index-card-header"><span style="font-size:20px">🛢️</span><span class="index-change-pill" style="background:var(--sell-bg);color:var(--sell)">-1.44%</span></div><div class="index-name">Crude Oil (bbl)</div><div class="index-value">$67.82</div><div class="index-change-row neg">↓ $0.99 today</div></div>
+      </div>
+      <div class="disclaimer">⚠️ Market data shown is indicative. Connect API for live prices.</div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="tab-panel" id="panel-settings">
+      <div class="page-header">
+        <div class="page-eyebrow">Configuration</div>
+        <h1 class="page-title">Dashboard <strong>Settings</strong></h1>
+        <p class="page-desc">Manage your API key, RSI thresholds, and preferences.</p>
+      </div>
+      <div class="settings-section">
+        <div class="settings-title">🔑 API Key</div>
+        <div class="settings-desc">Your Alpha Vantage API key fetches live RSI data, prices, and news. Free at alphavantage.co — no credit card needed.</div>
+        <div class="settings-row">
+          <div class="settings-label">Alpha Vantage Key</div>
+          <input class="settings-input" type="password" id="settingsApiKey" placeholder="Enter your API key..."/>
+          <button class="settings-btn" onclick="saveApiKey()">Save Key</button>
+          <span class="settings-saved" id="keySaved">✓ Saved!</span>
+        </div>
+        <div style="font-size:12px;color:var(--muted)">Saved in your browser only — never sent anywhere else.</div>
+      </div>
+      <div class="settings-section">
+        <div class="settings-title">📊 RSI Thresholds</div>
+        <div class="settings-desc">Customize when Buy and Sell signals trigger. Default: Buy below 35, Sell above 65.</div>
+        <div class="settings-row">
+          <div class="settings-label">Buy Signal (Oversold below)</div>
+          <input class="settings-input" type="number" id="rsiBuyInput" value="35" min="10" max="50" style="max-width:100px"/>
+          <div style="font-size:13px;color:var(--muted)">RSI below this → 🟢 BUY</div>
+        </div>
+        <div class="settings-row">
+          <div class="settings-label">Sell Signal (Overbought above)</div>
+          <input class="settings-input" type="number" id="rsiSellInput" value="65" min="50" max="90" style="max-width:100px"/>
+          <div style="font-size:13px;color:var(--muted)">RSI above this → 🔴 SELL</div>
+        </div>
+        <button class="settings-btn" onclick="saveThresholds()">Save Thresholds</button>
+        <span class="settings-saved" id="thresholdSaved">✓ Saved!</span>
+      </div>
+      <div class="settings-section">
+        <div class="settings-title">🔔 Preferences</div>
+        <div class="settings-desc">Control how the dashboard behaves.</div>
+        <div class="toggle-row">
+          <div class="toggle-info"><div class="toggle-name">Show news section</div><div class="toggle-desc">Display market news and sentiment below ETF table</div></div>
+          <label class="toggle"><input type="checkbox" id="toggleNews" checked onchange="toggleNewsSection()"><span class="toggle-slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-info"><div class="toggle-name">Auto-load demo on startup</div><div class="toggle-desc">Show sample data when no API key connected</div></div>
+          <label class="toggle"><input type="checkbox" id="toggleDemo" checked><span class="toggle-slider"></span></label>
+        </div>
+      </div>
+      <div class="settings-section">
+        <div class="settings-title">🗑️ Reset</div>
+        <div class="settings-desc">Clear all saved settings and start fresh.</div>
+        <button class="settings-btn danger" onclick="clearSettings()">Clear All Settings</button>
+      </div>
     </div>
 
   </div>
 </div>
 
 <script>
-const ETFS = [
-  { ticker: 'SPY',  name: 'SPDR S&P 500 ETF',        issuer: 'State Street · Broad Market' },
-  { ticker: 'QQQ',  name: 'Invesco QQQ Trust',         issuer: 'Invesco · Tech Sector' },
-  { ticker: 'GLD',  name: 'SPDR Gold Shares',          issuer: 'State Street · Commodities' },
-  { ticker: 'SLV',  name: 'iShares Silver Trust',      issuer: 'BlackRock · Commodities' },
-  { ticker: 'TLT',  name: 'iShares 20+ Year Treasury', issuer: 'BlackRock · Bonds' },
-  { ticker: 'XLE',  name: 'Energy Select Sector SPDR', issuer: 'State Street · Energy' },
-  { ticker: 'XLF',  name: 'Financial Select SPDR',     issuer: 'State Street · Financials' },
-  { ticker: 'VWO',  name: 'Vanguard Emerging Markets', issuer: 'Vanguard · Global' },
+const ETFS=[
+  {ticker:'SPY',name:'SPDR S&P 500 ETF',issuer:'State Street · Broad Market'},
+  {ticker:'QQQ',name:'Invesco QQQ Trust',issuer:'Invesco · Tech Sector'},
+  {ticker:'GLD',name:'SPDR Gold Shares',issuer:'State Street · Commodities'},
+  {ticker:'SLV',name:'iShares Silver Trust',issuer:'BlackRock · Commodities'},
+  {ticker:'TLT',name:'iShares 20+ Year Treasury',issuer:'BlackRock · Bonds'},
+  {ticker:'XLE',name:'Energy Select Sector SPDR',issuer:'State Street · Energy'},
+  {ticker:'XLF',name:'Financial Select SPDR',issuer:'State Street · Financials'},
+  {ticker:'VWO',name:'Vanguard Emerging Markets',issuer:'Vanguard · Global'},
 ];
 
-let apiKey = '';
-let isConnected = false;
-let currentData = {};
+let apiKey=localStorage.getItem('av_key')||'';
+let rsiBuy=parseInt(localStorage.getItem('rsi_buy')||'35');
+let rsiSell=parseInt(localStorage.getItem('rsi_sell')||'65');
+let allNews=[];
+let newsFilter='all';
+let currentData={};
 
-function toggleApiBar() {
-  const bar = document.getElementById('apiBar');
-  bar.style.display = bar.style.display === 'none' ? 'flex' : 'none';
+// Populate settings inputs
+document.getElementById('settingsApiKey').value=apiKey?'••••••••••••••••':'';
+document.getElementById('rsiBuyInput').value=rsiBuy;
+document.getElementById('rsiSellInput').value=rsiSell;
+
+function switchTab(tab){
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('panel-'+tab).classList.add('active');
+  const tt=document.getElementById('tab-'+tab);if(tt)tt.classList.add('active');
+  const nn=document.getElementById('nav-'+tab);if(nn)nn.classList.add('active');
 }
 
-function getSignal(rsi) {
-  if (rsi <= 35) return { label: 'BUY',  cls: 'buy',  pill: 'pill-buy',  fill: 'fill-buy',  rsiColor: 'var(--buy)' };
-  if (rsi >= 65) return { label: 'SELL', cls: 'sell', pill: 'pill-sell', fill: 'fill-sell', rsiColor: 'var(--sell)' };
-  return          { label: 'HOLD', cls: 'hold', pill: 'pill-hold', fill: 'fill-hold', rsiColor: 'var(--hold)' };
+function toggleApiBar(){
+  const b=document.getElementById('apiBar');
+  b.style.display=b.style.display==='none'?'flex':'none';
 }
 
-function connect() {
-  const key = document.getElementById('apiKeyInput').value.trim();
-  if (!key) { alert('Please enter your API key.'); return; }
-  apiKey = key;
-  isConnected = true;
-  document.getElementById('apiBar').innerHTML = `
-    <div class="connected-status">
-      <span class="live-dot"></span>
-      LIVE DATA CONNECTED
-    </div>`;
+function getSignal(rsi){
+  if(rsi<=rsiBuy) return{label:'BUY',cls:'buy',pill:'pill-buy',fill:'fill-buy',rsiColor:'var(--buy)'};
+  if(rsi>=rsiSell) return{label:'SELL',cls:'sell',pill:'pill-sell',fill:'fill-sell',rsiColor:'var(--sell)'};
+  return{label:'HOLD',cls:'hold',pill:'pill-hold',fill:'fill-hold',rsiColor:'var(--hold)'};
+}
+
+function connect(){
+  const key=document.getElementById('apiKeyInput').value.trim();
+  if(!key){alert('Please enter your API key.');return;}
+  apiKey=key;localStorage.setItem('av_key',key);
+  document.getElementById('apiBar').innerHTML='<div class="connected-status"><span class="live-dot"></span>LIVE DATA CONNECTED</div>';
   document.getElementById('apiBar').classList.add('connected');
-  document.getElementById('apiBar').style.display = 'flex';
-  document.getElementById('connectTrigger').textContent = '↻ Refresh';
-  document.getElementById('connectTrigger').onclick = fetchAll;
-  document.getElementById('refreshBtn').disabled = false;
+  document.getElementById('apiBar').style.display='flex';
+  document.getElementById('connectTrigger').textContent='↻ Refresh';
+  document.getElementById('connectTrigger').onclick=fetchAll;
+  document.getElementById('refreshBtn').disabled=false;
   fetchAll();
 }
 
-async function fetchRSI(ticker) {
-  const url = `https://www.alphavantage.co/query?function=RSI&symbol=${ticker}&interval=daily&time_period=14&series_type=close&apikey=${apiKey}`;
-  const res = await fetch(url);
-  const data = await res.json();
-  const rsiData = data['Technical Analysis: RSI'];
-  if (!rsiData) throw new Error('Rate limited');
-  return parseFloat(Object.values(rsiData)[0]['RSI']);
+async function fetchRSI(ticker){
+  const r=await fetch(`https://www.alphavantage.co/query?function=RSI&symbol=${ticker}&interval=daily&time_period=14&series_type=close&apikey=${apiKey}`);
+  const d=await r.json();
+  const rd=d['Technical Analysis: RSI'];
+  if(!rd)throw new Error('Rate limited');
+  return parseFloat(Object.values(rd)[0]['RSI']);
 }
 
-async function fetchQuote(ticker) {
-  const url = `https://www.alphavantage.co/query?function=GLOBAL_QUOTE&symbol=${ticker}&apikey=${apiKey}`;
-  const res = await fetch(url);
-  const data = await res.json();
-  const q = data['Global Quote'];
-  if (!q) return { price: null, change: null, volume: null };
-  return {
-    price: parseFloat(q['05. price']),
-    change: parseFloat(q['10. change percent'].replace('%', '')),
-    volume: parseInt(q['06. volume'] || 0),
-  };
+async function fetchQuote(ticker){
+  const r=await fetch(`https://www.alphavantage.co/query?function=GLOBAL_QUOTE&symbol=${ticker}&apikey=${apiKey}`);
+  const d=await r.json();
+  const q=d['Global Quote'];
+  if(!q)return{price:null,change:null,volume:null};
+  return{price:parseFloat(q['05. price']),change:parseFloat(q['10. change percent'].replace('%','')),volume:parseInt(q['06. volume']||0)};
 }
 
-async function fetchAll() {
-  const btn = document.getElementById('refreshBtn');
-  const icon = document.getElementById('refreshIcon');
-  btn.disabled = true;
-  icon.classList.add('spin');
-  renderSkeletons();
-
-  const allData = {};
-  for (const etf of ETFS) {
-    try {
-      const [rsi, quote] = await Promise.all([fetchRSI(etf.ticker), fetchQuote(etf.ticker)]);
-      allData[etf.ticker] = { rsi, ...quote };
-    } catch (e) {
-      allData[etf.ticker] = { rsi: null, price: null, change: null, volume: null };
-    }
-    await new Promise(r => setTimeout(r, 700));
+async function fetchAll(){
+  const btn=document.getElementById('refreshBtn');
+  const icon=document.getElementById('refreshIcon');
+  btn.disabled=true;icon.classList.add('spin');
+  const allData={};
+  for(const etf of ETFS){
+    try{
+      const[rsi,quote]=await Promise.all([fetchRSI(etf.ticker),fetchQuote(etf.ticker)]);
+      allData[etf.ticker]={rsi,...quote};
+    }catch(e){allData[etf.ticker]={rsi:null,price:null,change:null,volume:null};}
+    await new Promise(r=>setTimeout(r,700));
   }
-
-  currentData = allData;
-  renderTable(allData);
-  updateMetrics(allData);
-  updateCharts(allData);
-  btn.disabled = false;
-  icon.classList.remove('spin');
+  currentData=allData;
+  renderTable(allData);updateMetrics(allData);updateCharts(allData);
+  await fetchNews();
+  btn.disabled=false;icon.classList.remove('spin');
 }
 
-function renderSkeletons() {
-  document.getElementById('etfTable').innerHTML = ETFS.map(() => `
-    <div class="etf-row" style="opacity:1;animation:none">
-      <div class="etf-name-cell">
-        <div class="skel" style="width:42px;height:42px;border-radius:8px"></div>
-        <div><div class="skel" style="width:140px;height:14px;margin-bottom:5px"></div><div class="skel" style="width:100px;height:12px"></div></div>
-      </div>
-      <div style="text-align:right"><div class="skel" style="width:60px;height:14px;margin-left:auto"></div></div>
-      <div style="text-align:right"><div class="skel" style="width:50px;height:14px;margin-left:auto"></div></div>
-      <div><div class="skel" style="width:120px;height:14px;margin-left:auto"></div></div>
-      <div style="text-align:center"><div class="skel" style="width:80px;height:26px;border-radius:6px;margin:0 auto"></div></div>
-    </div>`).join('');
-}
-
-function renderTable(data) {
-  const html = ETFS.map((etf, i) => {
-    const d = data[etf.ticker];
-    if (!d || d.rsi === null) {
-      return `
-        <div class="etf-row" style="animation-delay:${i*0.04}s">
-          <div class="etf-name-cell">
-            <div class="ticker-badge">${etf.ticker}</div>
-            <div><div class="etf-full-name">${etf.name}</div><div class="etf-issuer">${etf.issuer}</div></div>
-          </div>
-          <div class="price-cell"><span class="price-val">—</span></div>
-          <div class="change-cell"><span class="change-val">—</span></div>
-          <div class="rsi-cell"><span style="font-size:12px;color:var(--muted2)">Rate limited</span></div>
-          <div class="alert-cell"><span class="alert-chip">⏳ Loading</span></div>
-        </div>`;
-    }
-
-    const sig = getSignal(d.rsi);
-    const rsiPct = Math.min(Math.max(d.rsi, 0), 100);
-    const changeStr = d.change !== null ? `${d.change >= 0 ? '↑' : '↓'} ${Math.abs(d.change).toFixed(2)}%` : '—';
-    const changeClass = d.change >= 0 ? 'pos' : 'neg';
-    const priceStr = d.price !== null ? '$' + d.price.toFixed(2) : '—';
-
-    const alertLabel = sig.cls === 'buy'
-      ? `ALERT AT RSI < 35`
-      : sig.cls === 'sell'
-      ? `ALERT AT RSI > 65`
-      : `SET THRESHOLD`;
-
-    const alertClass = sig.cls === 'buy' ? 'buy-alert' : sig.cls === 'sell' ? 'triggered' : '';
-
-    return `
-      <div class="etf-row" style="animation-delay:${i*0.04}s">
-        <div class="etf-name-cell">
-          <div class="ticker-badge">${etf.ticker}</div>
-          <div>
-            <div class="etf-full-name">${etf.name}</div>
-            <div class="etf-issuer">${etf.issuer}</div>
-          </div>
-        </div>
-        <div class="price-cell"><span class="price-val">${priceStr}</span></div>
-        <div class="change-cell"><span class="change-val ${changeClass}">${changeStr}</span></div>
-        <div class="rsi-cell">
-          <div class="rsi-inner">
-            <span class="rsi-number" style="color:${sig.rsiColor}">${d.rsi.toFixed(0)}</span>
-            <div class="rsi-bar-track">
-              <div class="rsi-bar-fill ${sig.fill}" style="width:${rsiPct}%"></div>
-            </div>
-            <span class="signal-pill ${sig.pill}">${sig.label}</span>
-          </div>
-        </div>
-        <div class="alert-cell">
-          <span class="alert-chip ${alertClass}">
-            ${sig.cls !== 'hold' ? '🔔' : ''} ${alertLabel}
-          </span>
-        </div>
-      </div>`;
+function renderTable(data){
+  document.getElementById('etfTable').innerHTML=ETFS.map((etf,i)=>{
+    const d=data[etf.ticker];
+    if(!d||d.rsi===null)return`<div class="etf-row" style="animation-delay:${i*0.04}s"><div class="etf-name-cell"><div class="ticker-badge">${etf.ticker}</div><div><div class="etf-full-name">${etf.name}</div><div class="etf-issuer">${etf.issuer}</div></div></div><div class="price-cell"><span class="price-val">—</span></div><div class="change-cell"><span class="change-val">—</span></div><div class="rsi-cell"><span style="font-size:12px;color:var(--muted2)">Rate limited</span></div><div class="alert-cell"><span class="alert-chip">⏳ Loading</span></div></div>`;
+    const sig=getSignal(d.rsi);
+    const rsiPct=Math.min(Math.max(d.rsi,0),100);
+    const changeStr=d.change!==null?`${d.change>=0?'↑':'↓'} ${Math.abs(d.change).toFixed(2)}%`:'—';
+    const cc=d.change>=0?'pos':'neg';
+    const al=sig.cls==='buy'?`ALERT AT RSI < ${rsiBuy}`:sig.cls==='sell'?`ALERT AT RSI > ${rsiSell}`:'SET THRESHOLD';
+    const ac=sig.cls==='buy'?'buy-alert':sig.cls==='sell'?'triggered':'';
+    return`<div class="etf-row" style="animation-delay:${i*0.04}s"><div class="etf-name-cell"><div class="ticker-badge">${etf.ticker}</div><div><div class="etf-full-name">${etf.name}</div><div class="etf-issuer">${etf.issuer}</div></div></div><div class="price-cell"><span class="price-val">${d.price!==null?'$'+d.price.toFixed(2):'—'}</span></div><div class="change-cell"><span class="change-val ${cc}">${changeStr}</span></div><div class="rsi-cell"><div class="rsi-inner"><span class="rsi-number" style="color:${sig.rsiColor}">${d.rsi.toFixed(0)}</span><div class="rsi-bar-track"><div class="rsi-bar-fill ${sig.fill}" style="width:${rsiPct}%"></div></div><span class="signal-pill ${sig.pill}">${sig.label}</span></div></div><div class="alert-cell"><span class="alert-chip ${ac}">${sig.cls!=='hold'?'🔔':''} ${al}</span></div></div>`;
   }).join('');
-
-  document.getElementById('etfTable').innerHTML = html;
 }
 
-function updateMetrics(data) {
-  const valid = ETFS.map(e => data[e.ticker]).filter(d => d && d.rsi !== null);
-  if (!valid.length) return;
-
-  const avgRSI = valid.reduce((s, d) => s + d.rsi, 0) / valid.length;
-  const buys = valid.filter(d => d.rsi <= 35).length;
-  const sells = valid.filter(d => d.rsi >= 65).length;
-  const signals = buys + sells;
-
-  document.getElementById('heatVal').innerHTML = `${avgRSI.toFixed(0)}<sup>%</sup>`;
-  const heatLabel = avgRSI >= 65 ? '↑ Overbought' : avgRSI <= 35 ? '↓ Oversold' : '→ Neutral';
-  document.getElementById('heatLabel').textContent = heatLabel;
-  document.getElementById('heatLabel').style.color = avgRSI >= 65 ? 'var(--sell)' : avgRSI <= 35 ? 'var(--buy)' : 'var(--muted)';
-  document.getElementById('heatBar').style.width = avgRSI + '%';
-
-  document.getElementById('signalCount').textContent = signals;
-  document.getElementById('signalSub').innerHTML = `<span class="alert-dot"></span>${signals} ETFs currently in signal zone`;
-
-  // Pro insight
-  const oversold = ETFS.filter(e => data[e.ticker]?.rsi <= 35).map(e => e.ticker);
-  const overbought = ETFS.filter(e => data[e.ticker]?.rsi >= 65).map(e => e.ticker);
-  let insight = 'All ETFs in neutral zone — no strong signals today';
-  if (oversold.length) insight = `${oversold.join(', ')} ${oversold.length === 1 ? 'is' : 'are'} showing oversold RSI — potential buy opportunity`;
-  else if (overbought.length) insight = `${overbought.join(', ')} ${overbought.length === 1 ? 'is' : 'are'} overbought — consider taking profit`;
-  document.getElementById('proInsight').textContent = insight;
-
-  // Alert history
-  const alerts = [];
-  ETFS.forEach(etf => {
-    const d = data[etf.ticker];
-    if (!d || d.rsi === null) return;
-    const sig = getSignal(d.rsi);
-    if (sig.cls !== 'hold') {
-      alerts.push({ ticker: etf.ticker, rsi: d.rsi, sig });
-    }
-  });
-
-  if (alerts.length) {
-    document.getElementById('alertList').innerHTML = alerts.slice(0, 4).map(a => `
-      <div class="alert-item">
-        <div class="alert-icon ${a.sig.cls === 'buy' ? 'icon-buy' : 'icon-sell'}">${a.sig.cls === 'buy' ? '📈' : '📉'}</div>
-        <div class="alert-text">
-          <div class="alert-title">${a.ticker} crossed <span class="highlight-${a.sig.cls}">RSI ${a.rsi.toFixed(0)}</span></div>
-          <div class="alert-time">Just now · ${a.sig.label} signal</div>
-        </div>
-        <span class="alert-action">${a.sig.cls === 'buy' ? 'BUY' : 'SELL'} →</span>
-      </div>`).join('');
-  } else {
-    document.getElementById('alertList').innerHTML = `<div style="font-size:13px;color:var(--muted2);padding:12px 0">No active signals — all ETFs neutral</div>`;
-  }
+function updateMetrics(data){
+  const valid=ETFS.map(e=>data[e.ticker]).filter(d=>d&&d.rsi!==null);
+  if(!valid.length)return;
+  const avgRSI=valid.reduce((s,d)=>s+d.rsi,0)/valid.length;
+  const buys=valid.filter(d=>d.rsi<=rsiBuy).length;
+  const sells=valid.filter(d=>d.rsi>=rsiSell).length;
+  document.getElementById('heatVal').innerHTML=`${avgRSI.toFixed(0)}<sup>%</sup>`;
+  const hl=avgRSI>=rsiSell?'↑ Overbought':avgRSI<=rsiBuy?'↓ Oversold':'→ Neutral';
+  document.getElementById('heatLabel').textContent=hl;
+  document.getElementById('heatLabel').style.color=avgRSI>=rsiSell?'var(--sell)':avgRSI<=rsiBuy?'var(--buy)':'var(--muted)';
+  document.getElementById('heatBar').style.width=avgRSI+'%';
+  document.getElementById('signalCount').textContent=buys+sells;
+  document.getElementById('signalSub').innerHTML=`<span class="alert-dot"></span>${buys+sells} ETFs currently in signal zone`;
+  const oversold=ETFS.filter(e=>data[e.ticker]?.rsi<=rsiBuy).map(e=>e.ticker);
+  const overbought=ETFS.filter(e=>data[e.ticker]?.rsi>=rsiSell).map(e=>e.ticker);
+  let insight='All ETFs in neutral zone — no strong signals today';
+  if(oversold.length)insight=`${oversold.join(', ')} ${oversold.length===1?'is':'are'} oversold — potential buy opportunity`;
+  else if(overbought.length)insight=`${overbought.join(', ')} ${overbought.length===1?'is':'are'} overbought — consider taking profit`;
+  document.getElementById('proInsight').textContent=insight;
+  const alerts=ETFS.map(e=>({...data[e.ticker],ticker:e.ticker})).filter(d=>d.rsi&&getSignal(d.rsi).cls!=='hold');
+  document.getElementById('alertList').innerHTML=alerts.length
+    ?alerts.slice(0,4).map(a=>{const sig=getSignal(a.rsi);return`<div class="alert-item"><div class="alert-icon ${sig.cls==='buy'?'icon-buy':'icon-sell'}">${sig.cls==='buy'?'📈':'📉'}</div><div class="alert-text"><div class="alert-title">${a.ticker} crossed <span class="highlight-${sig.cls}">RSI ${a.rsi.toFixed(0)}</span></div><div class="alert-time">Just now · ${sig.label} signal</div></div><span class="alert-action">${sig.cls==='buy'?'BUY':'SELL'} →</span></div>`;}).join('')
+    :'<div style="font-size:13px;color:var(--muted2);padding:12px 0">No active signals — all ETFs neutral</div>';
 }
 
-function updateCharts(data) {
-  const volumes = ETFS.map(e => data[e.ticker]?.volume || 0);
-  const maxVol = Math.max(...volumes, 1);
-  const totalVol = volumes.reduce((s, v) => s + v, 0);
-
-  document.getElementById('chartTotal').textContent =
-    totalVol > 1e9 ? `$${(totalVol / 1e9).toFixed(1)}B` :
-    totalVol > 1e6 ? `$${(totalVol / 1e6).toFixed(0)}M` : `$${totalVol.toLocaleString()}`;
-
-  ETFS.forEach((etf, i) => {
-    const bar = document.getElementById(`bar-${etf.ticker}`);
-    if (!bar) return;
-    const d = data[etf.ticker];
-    const h = Math.max(8, Math.round((volumes[i] / maxVol) * 72));
-    const sig = d?.rsi !== null ? getSignal(d.rsi) : null;
-    bar.style.height = h + 'px';
-    bar.style.background = sig?.cls === 'buy' ? 'var(--buy)' : sig?.cls === 'sell' ? 'var(--sell)' : 'var(--accent)';
-    bar.style.opacity = sig?.cls === 'hold' ? '0.4' : '1';
+function updateCharts(data){
+  const volumes=ETFS.map(e=>data[e.ticker]?.volume||0);
+  const maxVol=Math.max(...volumes,1);
+  const totalVol=volumes.reduce((s,v)=>s+v,0);
+  document.getElementById('chartTotal').textContent=totalVol>1e9?`$${(totalVol/1e9).toFixed(1)}B`:totalVol>1e6?`$${(totalVol/1e6).toFixed(0)}M`:`$${totalVol.toLocaleString()}`;
+  ETFS.forEach((etf,i)=>{
+    const bar=document.getElementById(`bar-${etf.ticker}`);if(!bar)return;
+    const d=data[etf.ticker];
+    const h=Math.max(8,Math.round((volumes[i]/maxVol)*72));
+    const sig=d?.rsi!=null?getSignal(d.rsi):null;
+    bar.style.height=h+'px';
+    bar.style.background=sig?.cls==='buy'?'var(--buy)':sig?.cls==='sell'?'var(--sell)':'var(--accent)';
+    bar.style.opacity=sig?.cls==='hold'?'0.4':'1';
   });
 }
 
-// Demo data
-function loadDemo() {
-  document.getElementById('apiBar').style.display = 'none';
-  document.getElementById('refreshBtn').disabled = false;
+async function fetchNews(){
+  if(!apiKey)return;
+  const tickers=ETFS.map(e=>e.ticker).join(',');
+  try{
+    const r=await fetch(`https://www.alphavantage.co/query?function=NEWS_SENTIMENT&tickers=${tickers}&limit=30&apikey=${apiKey}`);
+    const d=await r.json();
+    if(!d.feed)return;
+    allNews=d.feed.map(item=>({
+      title:item.title,url:item.url,source:item.source,time:item.time_published,
+      sentiment:item.overall_sentiment_label?.toLowerCase().includes('bullish')?'bullish':item.overall_sentiment_label?.toLowerCase().includes('bearish')?'bearish':'neutral',
+      tickers:(item.ticker_sentiment||[]).filter(t=>ETFS.some(e=>e.ticker===t.ticker)).map(t=>t.ticker),
+    }));
+    renderNews();
+  }catch(e){console.error('News error',e);}
+}
 
-  const demo = {
-    SPY: { rsi: 42.3, price: 558.21, change: -0.34, volume: 82000000 },
-    QQQ: { rsi: 33.7, price: 471.55, change: -1.24, volume: 45000000 },
-    GLD: { rsi: 72.4, price: 242.30, change: 0.91,  volume: 12000000 },
-    SLV: { rsi: 68.1, price: 28.77,  change: 0.55,  volume: 8000000  },
-    TLT: { rsi: 44.8, price: 88.12,  change: 0.22,  volume: 18000000 },
-    XLE: { rsi: 29.5, price: 87.44,  change: -2.81, volume: 22000000 },
-    XLF: { rsi: 47.2, price: 48.33,  change: -0.15, volume: 31000000 },
-    VWO: { rsi: 27.3, price: 44.56,  change: -0.67, volume: 9000000  },
+function loadDemoNews(){
+  allNews=[
+    {title:'S&P 500 Rebounds as Fed Signals Patience on Rate Cuts',url:'#',source:'Reuters',time:'20260322T120000',sentiment:'bullish',tickers:['SPY']},
+    {title:'Tech Stocks Slide on Mixed Earnings Reports from Mega-Caps',url:'#',source:'MarketWatch',time:'20260322T110000',sentiment:'bearish',tickers:['QQQ']},
+    {title:'Gold Hits New High Amid Global Uncertainty and Dollar Weakness',url:'#',source:'Bloomberg',time:'20260322T103000',sentiment:'bullish',tickers:['GLD','SLV']},
+    {title:'Energy Sector Under Pressure as Oil Prices Drop on Supply Surge',url:'#',source:'CNBC',time:'20260322T094500',sentiment:'bearish',tickers:['XLE']},
+    {title:'Treasury Yields Hold Steady Ahead of Key Economic Data Release',url:'#',source:'WSJ',time:'20260322T090000',sentiment:'neutral',tickers:['TLT']},
+    {title:'Emerging Markets ETF Sees Inflows as Dollar Weakens',url:'#',source:'FT',time:'20260322T083000',sentiment:'bullish',tickers:['VWO']},
+    {title:'Financial Stocks Mixed as Banks Report Loan Growth Slowdown',url:'#',source:'Reuters',time:'20260322T080000',sentiment:'neutral',tickers:['XLF']},
+    {title:'Silver Demand Surges on Industrial and Investment Buying',url:'#',source:'Kitco',time:'20260321T160000',sentiment:'bullish',tickers:['SLV','GLD']},
+    {title:'Market Volatility Spikes as Macro Data Disappoints',url:'#',source:'CNBC',time:'20260321T150000',sentiment:'bearish',tickers:['SPY','QQQ']},
+    {title:'Analysts Raise S&P 500 Year-End Targets Despite Near-Term Headwinds',url:'#',source:'Goldman Sachs',time:'20260321T140000',sentiment:'bullish',tickers:['SPY']},
+  ];
+  renderNews();
+}
+
+function filterNews(filter,btn){
+  newsFilter=filter;
+  document.querySelectorAll('.news-filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderNews();
+}
+
+function formatNewsTime(t){
+  try{
+    const date=new Date(`${t.slice(0,4)}-${t.slice(4,6)}-${t.slice(6,8)}T${t.slice(9,11)}:${t.slice(11,13)}:00`);
+    const diff=Math.floor((new Date()-date)/60000);
+    if(diff<60)return diff+'m ago';if(diff<1440)return Math.floor(diff/60)+'h ago';
+    return Math.floor(diff/1440)+'d ago';
+  }catch{return'Recently';}
+}
+
+function renderNews(){
+  const filtered=newsFilter==='all'?allNews:allNews.filter(n=>n.sentiment===newsFilter);
+  const icons={bullish:'📈',bearish:'📉',neutral:'📊'};
+  const pills={bullish:'🟢 Bullish',bearish:'🔴 Bearish',neutral:'⚪ Neutral'};
+  document.getElementById('newsFeed').innerHTML=filtered.length
+    ?filtered.map((item,i)=>`<a class="news-item" href="${item.url}" target="_blank" rel="noopener" style="animation-delay:${i*0.04}s"><div class="news-sentiment sentiment-${item.sentiment}">${icons[item.sentiment]}</div><div class="news-body"><div class="news-headline">${item.title}</div><div class="news-meta"><span class="news-source">${item.source}</span><span class="news-time">${formatNewsTime(item.time)}</span><div class="news-tickers">${item.tickers.map(t=>`<span class="news-ticker-tag">${t}</span>`).join('')}</div></div></div><span class="sentiment-pill pill-${item.sentiment}">${pills[item.sentiment]}</span></a>`).join('')
+    :`<div class="news-placeholder"><div class="news-placeholder-icon">🔍</div><div class="news-placeholder-text">No ${newsFilter} news found.</div></div>`;
+}
+
+function saveApiKey(){
+  const key=document.getElementById('settingsApiKey').value.trim();
+  if(!key||key.startsWith('•'))return;
+  apiKey=key;localStorage.setItem('av_key',key);
+  const s=document.getElementById('keySaved');s.style.display='inline';
+  setTimeout(()=>s.style.display='none',2000);
+}
+
+function saveThresholds(){
+  rsiBuy=parseInt(document.getElementById('rsiBuyInput').value);
+  rsiSell=parseInt(document.getElementById('rsiSellInput').value);
+  localStorage.setItem('rsi_buy',rsiBuy);localStorage.setItem('rsi_sell',rsiSell);
+  const s=document.getElementById('thresholdSaved');s.style.display='inline';
+  setTimeout(()=>s.style.display='none',2000);
+  if(Object.keys(currentData).length)renderTable(currentData);
+}
+
+function toggleNewsSection(){
+  const s=document.querySelector('.news-section');
+  s.style.display=document.getElementById('toggleNews').checked?'block':'none';
+}
+
+function clearSettings(){
+  if(confirm('Clear all saved settings?')){localStorage.clear();location.reload();}
+}
+
+function loadDemo(){
+  document.getElementById('refreshBtn').disabled=false;
+  document.getElementById('apiBar').style.display='none';
+  const demo={
+    SPY:{rsi:42.3,price:558.21,change:-0.34,volume:82000000},
+    QQQ:{rsi:33.7,price:471.55,change:-1.24,volume:45000000},
+    GLD:{rsi:72.4,price:242.30,change:0.91,volume:12000000},
+    SLV:{rsi:68.1,price:28.77,change:0.55,volume:8000000},
+    TLT:{rsi:44.8,price:88.12,change:0.22,volume:18000000},
+    XLE:{rsi:29.5,price:87.44,change:-2.81,volume:22000000},
+    XLF:{rsi:47.2,price:48.33,change:-0.15,volume:31000000},
+    VWO:{rsi:27.3,price:44.56,change:-0.67,volume:9000000},
   };
-
-  currentData = demo;
-  renderTable(demo);
-  updateMetrics(demo);
-  updateCharts(demo);
+  currentData=demo;
+  renderTable(demo);updateMetrics(demo);updateCharts(demo);loadDemoNews();
 }
 
-// Auto load demo
-setTimeout(loadDemo, 400);
+// Auto-connect if key saved
+if(apiKey){
+  document.getElementById('apiBar').innerHTML='<div class="connected-status"><span class="live-dot"></span>API KEY LOADED — Click Refresh to fetch live data</div>';
+  document.getElementById('apiBar').classList.add('connected');
+  document.getElementById('connectTrigger').textContent='↻ Refresh';
+  document.getElementById('connectTrigger').onclick=fetchAll;
+  document.getElementById('refreshBtn').disabled=false;
+}
+
+setTimeout(loadDemo,400);
 </script>
 </body>
 </html>
